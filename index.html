@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4a3394">
+<title>GBA Link</title>
+<style>
+:root{--bg:#2b1f5c;--shell:#5b3fb0;--shell2:#43308a;--ink:#f4f1ff;--muted:#c9bff0;--accent:#ffd23f;--btn:#2a2140;--ab:#d6336c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;touch-action:none}
+#top{display:flex;gap:8px;align-items:center;padding:8px 10px;flex-wrap:wrap}
+#top b{font-size:18px;margin-right:auto}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:999px;padding:9px 14px;min-height:40px;background:#ffffff22;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.on{background:var(--accent);color:#2b1f5c}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#screenWrap{flex:0 0 auto;display:flex;justify-content:center;padding:0 10px}
+#screen{width:100%;max-width:720px;aspect-ratio:3/2;background:#000;border-radius:8px;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 6px #1d1733,0 10px 30px #0006}
+#status{text-align:center;font-size:13px;color:var(--muted);padding:6px 10px;min-height:28px}
+#status .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#777;margin-right:6px;vertical-align:middle}
+#status .dot.ok{background:#4cff7a;box-shadow:0 0 6px #4cff7a}
+#status .dot.wait{background:#ffb02e}
+#pad{flex:1 1 auto;position:relative;min-height:220px;max-width:720px;width:100%;margin:0 auto}
+.b{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:var(--btn);box-shadow:0 4px 0 #0007;border-radius:50%}
+.b.down{transform:translateY(3px);box-shadow:0 1px 0 #0007;filter:brightness(1.4)}
+#dpad{position:absolute;left:4%;top:18%;width:150px;height:150px}
+#dpad div{position:absolute;background:var(--btn);box-shadow:0 4px 0 #0007}
+#dpad .h{left:0;top:50px;width:150px;height:50px;border-radius:10px}
+#dpad .v{left:50px;top:0;width:50px;height:150px;border-radius:10px}
+#dpad .c{left:50px;top:50px;width:50px;height:50px;background:#221b34;box-shadow:none}
+#dpad .arr{background:none;box-shadow:none;color:#ffffff60;font-size:16px;width:50px;height:50px;display:flex;align-items:center;justify-content:center}
+#dpad .lit{color:var(--accent)}
+#bA{right:5%;top:16%;width:72px;height:72px;background:var(--ab);font-size:22px}
+#bB{right:calc(5% + 84px);top:34%;width:72px;height:72px;background:var(--ab);font-size:22px}
+#bL,#bR{top:0;width:96px;height:40px;border-radius:12px;font-size:15px}
+#bL{left:4%}#bR{right:5%}
+#bSel,#bSta{bottom:14px;width:78px;height:30px;border-radius:15px;font-size:12px}
+#bSel{left:calc(50% - 88px)}#bSta{left:calc(50% + 10px)}
+dialog{border:0;border-radius:18px;background:#1f1745;color:var(--ink);max-width:min(94vw,520px);width:100%;padding:20px;box-shadow:0 20px 60px #000a}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:20px}
+dialog p{color:var(--muted);margin:6px 0 12px;font-size:15px}
+dialog textarea{width:100%;height:90px;font:13px ui-monospace,monospace;border-radius:10px;border:0;padding:10px;background:#0f0b24;color:#fff;resize:none;user-select:text;-webkit-user-select:text}
+dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+dialog .primary{background:var(--accent);color:#2b1f5c}
+dialog [hidden]{display:none!important}
+#romPick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:var(--muted);font-size:14px;padding:16px}
+#romPick[hidden]{display:none}
+#romPick .primary{background:var(--accent);color:#2b1f5c;font-size:17px;padding:12px 22px}
+#screenBox{position:relative;width:100%;max-width:720px}
+@media (orientation:landscape) and (max-height:520px){
+  body{flex-direction:row;flex-wrap:wrap}
+  #top{width:100%;padding:4px 10px}
+  #top button{min-height:32px;padding:5px 10px;font-size:13px}
+  #screenWrap{position:absolute;left:50%;top:44px;transform:translateX(-50%);height:calc(100% - 56px);padding:0}
+  #screenBox{height:100%;width:auto;aspect-ratio:3/2}
+  #screen{height:100%;width:auto}
+  #status{position:absolute;bottom:2px;left:0;right:0;font-size:11px;min-height:0}
+  #pad{position:absolute;inset:44px 0 0 0;max-width:none}
+  #dpad{left:2%;top:auto;bottom:12%}
+  #bA{right:2%;top:auto;bottom:30%}
+  #bB{right:calc(2% + 80px);top:auto;bottom:14%}
+  #bL{left:2%;top:4px}#bR{right:2%;top:4px}
+  #bSel{left:2%;bottom:2%}#bSta{left:auto;right:2%;bottom:2%}
+}
+@media (hover:hover) and (pointer:fine){ #pad{opacity:.85} }
+</style>
+</head>
+<body>
+<div id="top">
+  <b>GBA Link</b>
+  <button id="ffBtn" type="button" aria-pressed="false">⏩ 1x</button>
+  <button id="linkBtn" type="button">🔗 Cabo link</button>
+  <button id="menuBtn" type="button">☰</button>
+</div>
+
+<div id="screenWrap"><div id="screenBox">
+  <canvas id="screen" width="240" height="160"></canvas>
+  <div id="romPick">
+    <div>Carregando emulador…</div>
+  </div>
+</div></div>
+<div id="status"><span class="dot" id="dot"></span><span id="statusText">Sem cabo link</span></div>
+
+<div id="pad">
+  <div id="dpad">
+    <div class="h"></div><div class="v"></div><div class="c"></div>
+    <div class="arr" data-d="up" style="left:50px;top:0">▲</div>
+    <div class="arr" data-d="down" style="left:50px;top:100px">▼</div>
+    <div class="arr" data-d="left" style="left:0;top:50px">◀</div>
+    <div class="arr" data-d="right" style="left:100px;top:50px">▶</div>
+  </div>
+  <div class="b" id="bA" data-k="A">A</div>
+  <div class="b" id="bB" data-k="B">B</div>
+  <div class="b" id="bL" data-k="L">L</div>
+  <div class="b" id="bR" data-k="R">R</div>
+  <div class="b" id="bSel" data-k="SELECT">SELECT</div>
+  <div class="b" id="bSta" data-k="START">START</div>
+</div>
+
+<input id="romFile" type="file" accept=".gba,.zip" hidden>
+<input id="saveFile" type="file" accept=".sav,.srm,.fla" hidden>
+
+<dialog id="menuDlg">
+  <h2>Menu</h2>
+  <div class="row">
+    <button id="mLoad" type="button">Trocar ROM</button>
+    <button id="mSaveState" type="button">Salvar estado</button>
+    <button id="mLoadState" type="button">Carregar estado</button>
+    <button id="mReset" type="button">Reiniciar jogo</button>
+    <button id="mSound" type="button">Som: ligado</button>
+  </div>
+  <div class="row">
+    <button id="mExport" type="button">Baixar save (.sav)</button>
+    <button id="mImport" type="button">Importar save (.sav)</button>
+  </div>
+  <p>O save do jogo (menu Salvar do Pokémon) fica guardado neste navegador automaticamente. De vez em quando, baixe uma cópia: o iPhone pode apagar dados de sites que ficam muitos dias sem uso. Saves do My Boy! e de outros emuladores podem ser importados.</p>
+  <p>Teclado: setas, X = A, Z = B, Enter = Start, Backspace = Select, A = L, S = R, Espaço = acelerar.</p>
+  <p style="font-size:13px">Emulação: mGBA, de Jeffrey Pfau (licença MPL 2.0). Código-fonte: github.com/mgba-emu/mgba</p>
+  <div class="row"><button class="primary" id="menuClose" type="button">Fechar</button></div>
+</dialog>
+
+<dialog id="linkDlg">
+  <h2>Cabo link pela internet</h2>
+  <div id="linkStart">
+    <p>Um de vocês cria a sala e o outro entra. Os códigos podem ser mandados pelo WhatsApp. Antes, salvem o jogo (menu Salvar do Pokémon) e fiquem perto da atendente do cabo, no andar de cima do Centro Pokémon.</p>
+    <p>Se os jogos forem diferentes (por exemplo FireRed e LeafGreen), cada um vai precisar ter também a ROM do jogo do outro.</p>
+    <div class="row">
+      <button class="primary" id="hostBtn" type="button">Criar sala</button>
+      <button id="joinBtn" type="button">Entrar numa sala</button>
+    </div>
+  </div>
+  <div id="linkHost" hidden>
+    <p><b>1.</b> Mande este código para o seu amigo:</p>
+    <textarea id="offerOut" readonly></textarea>
+    <div class="row"><button id="copyOffer" type="button">Copiar código</button></div>
+    <p><b>2.</b> Cole aqui o código de resposta que ele mandar:</p>
+    <textarea id="answerIn" placeholder="Cole a resposta aqui"></textarea>
+    <div class="row"><button class="primary" id="acceptAnswer" type="button">Conectar</button></div>
+  </div>
+  <div id="linkJoin" hidden>
+    <p><b>1.</b> Cole aqui o código da sala que seu amigo mandou:</p>
+    <textarea id="offerIn" placeholder="Cole o código da sala aqui"></textarea>
+    <div class="row"><button class="primary" id="makeAnswer" type="button">Gerar resposta</button></div>
+    <div id="answerBox" hidden>
+      <p><b>2.</b> Mande esta resposta de volta para ele:</p>
+      <textarea id="answerOut" readonly></textarea>
+      <div class="row"><button id="copyAnswer" type="button">Copiar resposta</button></div>
+    </div>
+  </div>
+  <div id="linkConnected" hidden>
+    <p>Enquanto o cabo estiver ligado, o seu aparelho também roda uma cópia do jogo do amigo, e só os botões passam pela internet. O botão de acelerar fica desligado.</p>
+    <div class="row"><button id="disconnectBtn" type="button">Desligar o cabo</button></div>
+  </div>
+  <div id="linkRom" hidden>
+    <p>Seu amigo está jogando <b id="peerGame"></b>, que é diferente do seu jogo. Para ligar o cabo, o seu aparelho precisa rodar uma cópia do jogo dele. Escolha a ROM desse jogo:</p>
+    <div class="row">
+      <label class="btn primary" style="border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer">Escolher ROM do amigo<input id="peerRomFile" type="file" accept=".gba" hidden></label>
+      <button id="peerRomCancel" type="button">Cancelar</button>
+    </div>
+  </div>
+  <p id="linkMsg"></p>
+  <div class="row"><button id="linkClose" type="button">Fechar</button></div>
+</dialog>
+
+<script src="gba.js?v=11"></script>
+<script src="session.js?v=11"></script>
+<script src="app.js?v=11"></script>
+</body>
+</html>
