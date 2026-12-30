@@ -100,8 +100,9 @@ dialog [hidden]{display:none!important}
   <div class="b" id="bSta" data-k="START">START</div>
 </div>
 
-<input id="romFile" type="file" accept=".gba,.zip" hidden>
-<input id="saveFile" type="file" accept=".sav,.srm,.fla" hidden>
+<!-- Sem "accept": o iPhone não conhece os tipos .gba/.sav e deixaria os arquivos apagados. O app.js confere o conteúdo. -->
+<input id="romFile" type="file" hidden>
+<input id="saveFile" type="file" hidden>
 
 <dialog id="menuDlg">
   <h2>Menu</h2>
@@ -157,7 +158,7 @@ dialog [hidden]{display:none!important}
   <div id="linkRom" hidden>
     <p>Seu amigo está jogando <b id="peerGame"></b>, que é diferente do seu jogo. Para ligar o cabo, o seu aparelho precisa rodar uma cópia do jogo dele. Escolha a ROM desse jogo:</p>
     <div class="row">
-      <label class="btn primary" style="border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer">Escolher ROM do amigo<input id="peerRomFile" type="file" accept=".gba" hidden></label>
+      <label class="btn primary" style="border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer">Escolher ROM do amigo<input id="peerRomFile" type="file" hidden></label>
       <button id="peerRomCancel" type="button">Cancelar</button>
     </div>
   </div>
@@ -167,6 +168,6 @@ dialog [hidden]{display:none!important}
 
 <script src="gba.js?v=11"></script>
 <script src="session.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
